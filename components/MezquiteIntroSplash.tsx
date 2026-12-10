@@ -189,7 +189,7 @@ function createMezquiteContainerMeshes(
   const wallGeo = new THREE.CylinderGeometry(0.79, 0.66, 0.58, 48, 1, true);
   const wallMesh = new THREE.Mesh(wallGeo, labelMat);
   wallMesh.position.y = 0.02;
-  wallMesh.rotation.y = Math.PI * 0.5;
+  wallMesh.rotation.y = Math.PI;
   wallMesh.castShadow = true;
   wallMesh.receiveShadow = true;
 
@@ -397,8 +397,8 @@ export default function MezquiteIntroSplash() {
         const outerWrapper = new THREE.Group();
         const floatWrapper = new THREE.Group();
         const modelGroup = createMezquiteContainerMeshes(labelTex!, lidNormalTex!);
-        modelGroup.scale.setScalar(1.25);
-        modelGroup.rotation.x = 0.28;
+        modelGroup.scale.setScalar(0.88);
+        modelGroup.rotation.x = 0.42;
 
         floatWrapper.add(modelGroup);
         outerWrapper.add(floatWrapper);
@@ -415,7 +415,7 @@ export default function MezquiteIntroSplash() {
         camera.position.z = aspect < 0.65 ? 6.9 : 5.2;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        parentGroup.scale.setScalar(aspect < 0.65 ? 0.66 : aspect < 1.0 ? 0.9 : 1.15);
+        parentGroup.scale.setScalar(aspect < 0.65 ? 0.56 : aspect < 1.0 ? 0.74 : 0.88);
       }
 
       window.addEventListener('resize', updateFraming);
@@ -665,3 +665,4 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
