@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts, subscribeStoreUpdates } from '@/lib/mezquiteStore';
+import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts, subscribeStoreUpdates, type ProductItem } from '@/lib/mezquiteStore';
 import Link from 'next/link';
 import OrbitalHero, { HeroShowcaseItem } from '@/components/OrbitalHero';
 
@@ -471,6 +471,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
