@@ -154,7 +154,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => scrollToSection('inicio')}
-              className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14171F] cursor-pointer"
+              className="text-lg sm:text-sm sm:text-xl font-extrabold tracking-tight leading-snug text-[#14171F] cursor-pointer"
             >
               MEZQUITE.
             </button>
