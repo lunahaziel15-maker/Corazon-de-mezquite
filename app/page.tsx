@@ -80,8 +80,8 @@ export default function HomePage() {
     setCartOpen(true);
   };
 
-    const handleProductCardTap = (item: ProductItem) => {
-    setPressedProductId(item.id);
+      const handleProductCardTap = (item: ProductItem) => {
+    setPressedProductId((prev) => (prev === item.id ? null : item.id));
   };
 
   const updateQty = (productId: number, delta: number) => {
@@ -227,7 +227,7 @@ export default function HomePage() {
                 </span>
               </div>
               <p className="text-sm text-[#52525B] mt-2">
-                Toca cualquier tarjeta para agregarlo a tu pedido
+                Toca una tarjeta para resaltarla y presiona + Agregar para sumar a tu pedido
               </p>
             </div>
 
@@ -353,7 +353,7 @@ export default function HomePage() {
                         MXN
                       </span>
                     </span>
-                    <span
+                    <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); addToCart(item, 1); setCartOpen(true); } }}
                       className={`rounded-full text-xs font-extrabold px-4 py-2 transition-colors duration-300 ${
                         isPressed
                           ? 'bg-white text-[#14171F]'
