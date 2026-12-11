@@ -136,19 +136,18 @@ export function saveProducts(products: ProductItem[]): void {
 }
 
 export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): number[] {
-  const validIds = new Set(products.map((p) => p.id));
-  const fallback = products.slice(0, 3).map((p) => p.id);
+  const validIds = new Set(products.map((p) => Number(p.id)));
+  const fallback = products.slice(0, 3).map((p) => Number(p.id));
 
   if (typeof window === 'undefined') return fallback.length ? fallback : DEFAULT_FEATURED_IDS;
   try {
     const raw = window.localStorage.getItem(FEATURED_KEY);
-    if (!raw) return fallback;
+    if (raw === null) return fallback;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      const cleaned = Array.from(
+      return Array.from(
         new Set(parsed.map((n) => Number(n)).filter((n) => validIds.has(n)))
       ).slice(0, 3);
-      return cleaned;
     }
     return fallback;
   } catch {
@@ -159,9 +158,13 @@ export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): num
 export function saveFeaturedIds(ids: number[]): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(FEATURED_KEY, JSON.stringify(ids.slice(0, 3)));
+    const cleaned = Array.from(
+      new Set(ids.map((n) => Number(n)).filter((n) => !Number.isNaN(n)))
+    ).slice(0, 3);
+    window.localStorage.setItem(FEATURED_KEY, JSON.stringify(cleaned));
     window.dispatchEvent(new Event('mezquite-store-updated'));
   } catch {
     // Ignorar errores de cuota si ocurre
   }
 }
+

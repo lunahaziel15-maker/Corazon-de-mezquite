@@ -205,24 +205,27 @@ export default function AdminPanelPage() {
     setStatusMessage('Producto eliminado.');
   };
 
-  const toggleFeaturedProduct = (id: number) => {
-    setFeaturedIds((prev) => {
-      let next: number[];
-      if (prev.includes(id)) {
-        next = prev.filter((item) => item !== id);
-      } else {
-        if (prev.length >= 3) {
-          setStatusMessage(
-            'Ya tienes 3 productos destacados elegidos. Haz clic en uno marcado para quitarlo y elegir otro.'
-          );
-          return prev;
-        }
-        next = [...prev, id];
-      }
+    const toggleFeaturedProduct = (id: number) => {
+    const numericId = Number(id);
+    if (featuredIds.includes(numericId)) {
+      const next = featuredIds.filter((item) => item !== numericId);
+      setFeaturedIds(next);
       saveFeaturedIds(next);
       setStatusMessage(`Destacados del carrusel actualizados (${next.length}/3 seleccionados).`);
-      return next;
-    });
+      return;
+    }
+
+    if (featuredIds.length >= 3) {
+      setStatusMessage(
+        'Ya tienes 3 productos destacados elegidos. Haz clic en uno marcado para quitarlo y elegir otro.'
+      );
+      return;
+    }
+
+    const next = [...featuredIds, numericId].slice(0, 3);
+    setFeaturedIds(next);
+    saveFeaturedIds(next);
+    setStatusMessage(`Destacados del carrusel actualizados (${next.length}/3 seleccionados).`);
   };
 
   if (!authenticated) {
@@ -586,3 +589,4 @@ export default function AdminPanelPage() {
     </main>
   );
 }
+
