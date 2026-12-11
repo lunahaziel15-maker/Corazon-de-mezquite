@@ -498,7 +498,7 @@ export default function MezquiteIntroSplash() {
         const outerWrapper = new THREE.Group();
         const floatWrapper = new THREE.Group();
         const modelGroup = createNdathiContainerMeshes(labelTex!, lidNormalTex!);
-        modelGroup.scale.setScalar(0.88);
+        modelGroup.scale.set(0.88, 1.08, 0.88);
         modelGroup.rotation.x = 0.42;
 
         floatWrapper.add(modelGroup);
@@ -766,6 +766,7 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
 
 
 
