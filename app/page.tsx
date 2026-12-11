@@ -67,7 +67,7 @@ export default function HomePage() {
         item.description.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCat && matchesSearch;
     });
-  }, [selectedCat, searchQuery]);
+  }, [products, selectedCat, searchQuery]);
 
   const addToCart = (product: ProductItem, qty = 1) => {
     setCart((prev) => {
@@ -488,6 +488,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
