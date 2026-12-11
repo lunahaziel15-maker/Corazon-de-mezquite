@@ -153,7 +153,7 @@ export default function OrbitalHero({
       return {
         id: prod.id,
         name: prod.name,
-        backdropLabel: prod.category.toUpperCase(),
+        backdropLabel: prod.name.toUpperCase(),
         description: prod.description,
         weight: prod.weight,
         category: prod.category,
@@ -254,5 +254,6 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 

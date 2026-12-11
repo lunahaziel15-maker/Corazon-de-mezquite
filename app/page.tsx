@@ -39,20 +39,22 @@ export default function HomePage() {
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
   const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
 
-    useEffect(() => {
-    const refreshAll = () => {
+      useEffect(() => {
+    const syncStore = () => {
       setProducts(loadProducts());
     };
-    refreshAll();
-    window.addEventListener('mezquite-store-updated', refreshAll);
-    window.addEventListener('storage', refreshAll);
-    window.addEventListener('focus', refreshAll);
-    document.addEventListener('visibilitychange', refreshAll);
+    syncStore();
+    window.addEventListener('mezquite-store-updated', syncStore);
+    window.addEventListener('storage', syncStore);
+    window.addEventListener('focus', syncStore);
+    window.addEventListener('pageshow', syncStore);
+    document.addEventListener('visibilitychange', syncStore);
     return () => {
-      window.removeEventListener('mezquite-store-updated', refreshAll);
-      window.removeEventListener('storage', refreshAll);
-      window.removeEventListener('focus', refreshAll);
-      document.removeEventListener('visibilitychange', refreshAll);
+      window.removeEventListener('mezquite-store-updated', syncStore);
+      window.removeEventListener('storage', syncStore);
+      window.removeEventListener('focus', syncStore);
+      window.removeEventListener('pageshow', syncStore);
+      document.removeEventListener('visibilitychange', syncStore);
     };
   }, []);
 
@@ -486,5 +488,6 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
