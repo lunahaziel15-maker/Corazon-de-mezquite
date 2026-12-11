@@ -741,31 +741,10 @@ export default function MezquiteIntroSplash() {
         }}
       />
 
-      <button
-        type="button"
-        onClick={dismissSplash}
-        style={{
-          position: 'fixed',
-          top: '20px',
-          right: '24px',
-          zIndex: 10001,
-          padding: '8px 16px',
-          borderRadius: '999px',
-          border: '1px solid rgba(44, 26, 16, 0.18)',
-          background: 'rgba(255, 255, 255, 0.78)',
-          backdropFilter: 'blur(8px)',
-          color: '#2c1a10',
-          fontSize: '12px',
-          fontWeight: 600,
-          letterSpacing: '0.04em',
-          cursor: 'pointer',
-        }}
-      >
-        Saltar intro
-      </button>
-    </div>
+  </div>
   );
 }
+
 
 
 
