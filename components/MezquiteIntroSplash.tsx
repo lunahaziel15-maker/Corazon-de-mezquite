@@ -44,7 +44,7 @@ function createCleanStudioEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   const keySoftbox = new THREE.MeshBasicMaterial({ color: 0xfff8f0, side: THREE.DoubleSide });
   const rimStrip = new THREE.MeshBasicMaterial({ color: 0xe6eef8, side: THREE.DoubleSide });
   const shadowCard = new THREE.MeshBasicMaterial({ color: 0x5c6675, side: THREE.DoubleSide });
-  const bounceCard = new THREE.MeshBasicMaterial({ color: 0x768090, side: THREE.DoubleSide });
+  const redBounce = new THREE.MeshBasicMaterial({ color: 0x768090, side: THREE.DoubleSide });
 
   const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 14), keySoftbox);
   leftPanel.position.set(-5.8, 4.2, 3.2);
@@ -58,62 +58,17 @@ function createCleanStudioEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   backRim.position.set(1.5, 6.2, -3.5);
   backRim.lookAt(0, 0, 0);
 
-  const bottomBounce = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), bounceCard);
-  bottomBounce.position.set(0, -6.0, 0);
-  bottomBounce.lookAt(0, 0, 0);
+  const bottomRed = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), redBounce);
+  bottomRed.position.set(0, -6.0, 0);
+  bottomRed.lookAt(0, 0, 0);
 
-  envScene.add(leftPanel, rightShadow, backRim, bottomBounce);
+  envScene.add(leftPanel, rightShadow, backRim, bottomRed);
   const rt = pmrem.fromScene(envScene, 0.035);
   pmrem.dispose();
   return rt.texture;
 }
 
-function createPlasticLidNormalMap(): THREE.CanvasTexture {
-  const size = 512;
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext('2d')!;
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-  const cx = size / 2;
-  const cy = size / 2;
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dx = x - cx;
-      const dy = y - cy;
-      const r = Math.hypot(dx, dy) / (size * 0.48);
-      const angle = Math.atan2(dy, dx);
-
-      let h = 0;
-      if (r < 0.92) {
-        h += Math.sin(r * 110) * 0.22;
-        if (r > 0.62 && r < 0.86) {
-          h += Math.cos(angle * 96) * 0.42;
-        }
-        if (Math.abs(r - 0.56) < 0.025) {
-          h += 0.35;
-        }
-      }
-
-      const idx = (y * size + x) * 4;
-      const nx = Math.max(0, Math.min(255, Math.round((h * 0.5 + 0.5) * 255)));
-      d[idx] = nx;
-      d[idx + 1] = nx;
-      d[idx + 2] = 255;
-      d[idx + 3] = 255;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  return tex;
-}
-
-async function buildMezquiteLabel(sourceImg: HTMLImageElement): Promise<THREE.CanvasTexture> {
+async function buildCleanNdathiLabel(): Promise<THREE.CanvasTexture> {
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
   canvas.height = 512;
@@ -127,26 +82,49 @@ async function buildMezquiteLabel(sourceImg: HTMLImageElement): Promise<THREE.Ca
   ctx.fillRect(0, canvas.height - 5, canvas.width, 5);
 
   const cx = canvas.width * 0.5;
-  const cropX = sourceImg.width * 0.14;
-  const cropY = sourceImg.height * 0.03;
-  const cropW = sourceImg.width * 0.72;
-  const cropH = sourceImg.height * 0.94;
 
-  const targetH = canvas.height * 0.88;
-  const targetW = targetH * (cropW / cropH) * 1.12;
-  const targetY = (canvas.height - targetH) * 0.5;
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const im = new Image();
+      im.src = '/images/mezquite-logo.jpg';
+      im.onload = () => res(im);
+      im.onerror = rej;
+    });
 
-  ctx.drawImage(
-    sourceImg,
-    cropX,
-    cropY,
-    cropW,
-    cropH,
-    cx - targetW * 0.5,
-    targetY,
-    targetW,
-    targetH
-  );
+    const cropX = img.width * 0.14;
+    const cropY = img.height * 0.03;
+    const cropW = img.width * 0.72;
+    const cropH = img.height * 0.90;
+
+    const targetH = canvas.height * 0.88;
+    const targetW = targetH * (cropW / cropH) * 1.12;
+    const drawX = cx - targetW * 0.5;
+    const drawY = (canvas.height - targetH) * 0.5;
+
+    const tmp = document.createElement('canvas');
+    tmp.width = Math.max(1, Math.round(targetW));
+    tmp.height = Math.max(1, Math.round(targetH));
+    const tctx = tmp.getContext('2d')!;
+    tctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, tmp.width, tmp.height);
+
+    const frame = tctx.getImageData(0, 0, tmp.width, tmp.height);
+    const d = frame.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const minC = Math.min(r, g, b);
+      const maxC = Math.max(r, g, b);
+      if (minC > 215 && (maxC - minC) < 18) {
+        d[i + 3] = 0;
+      } else if (minC > 195 && (maxC - minC) < 20) {
+        d[i + 3] = Math.round(((215 - minC) / 20) * 255);
+      }
+    }
+    tctx.putImageData(frame, 0, 0);
+
+    ctx.drawImage(tmp, drawX, drawY);
+  } catch (e) {
+    console.warn('No se encontró /images/mezquite-logo.jpg:', e);
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -154,61 +132,182 @@ async function buildMezquiteLabel(sourceImg: HTMLImageElement): Promise<THREE.Ca
   return tex;
 }
 
-function createMezquiteContainerMeshes(
+function createPlasticLidNormalMap(): THREE.CanvasTexture {
+  const size = 1024;
+  const hCanvas = document.createElement('canvas');
+  hCanvas.width = hCanvas.height = size;
+  const ctx = hCanvas.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.fillStyle = 'rgb(130,130,130)';
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.strokeStyle = 'rgb(245,245,245)';
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.46, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgb(40,40,40)';
+  ctx.lineWidth = 48;
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.39, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let i = 0; i < 160; i++) {
+    const a = (i / 160) * Math.PI * 2;
+    ctx.strokeStyle = 'rgb(215,215,215)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * size * 0.345, cy + Math.sin(a) * size * 0.345);
+    ctx.lineTo(cx + Math.cos(a) * size * 0.435, cy + Math.sin(a) * size * 0.435);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = 'rgb(240,240,240)';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.335, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgb(230,230,230)';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(cx - 125, cy - 28, 52, 58);
+  ctx.beginPath();
+  ctx.moveTo(cx - 99, cy - 28);
+  ctx.lineTo(cx - 99, cy + 30);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + 30, cy + 28);
+  ctx.lineTo(cx + 80, cy - 30);
+  ctx.lineTo(cx + 130, cy + 28);
+  ctx.closePath();
+  ctx.stroke();
+
+  const hData = ctx.getImageData(0, 0, size, size).data;
+  const nCanvas = document.createElement('canvas');
+  nCanvas.width = nCanvas.height = size;
+  const nCtx = nCanvas.getContext('2d')!;
+  const nImg = nCtx.createImageData(size, size);
+  const nData = nImg.data;
+  const strength = 4.2;
+
+  for (let y = 0; y < size; y++) {
+    const ym1 = Math.max(0, y - 1);
+    const yp1 = Math.min(size - 1, y + 1);
+    for (let x = 0; x < size; x++) {
+      const xm1 = Math.max(0, x - 1);
+      const xp1 = Math.min(size - 1, x + 1);
+
+      const hL = hData[(y * size + xm1) * 4] / 255;
+      const hR = hData[(y * size + xp1) * 4] / 255;
+      const hU = hData[(ym1 * size + x) * 4] / 255;
+      const hD = hData[(yp1 * size + x) * 4] / 255;
+
+      const dx = (hL - hR) * strength;
+      const dy = (hU - hD) * strength;
+      const dz = 1.0;
+      const invLen = 1.0 / Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+      const idx = (y * size + x) * 4;
+      nData[idx]     = ((dx * invLen) * 0.5 + 0.5) * 255;
+      nData[idx + 1] = ((dy * invLen) * 0.5 + 0.5) * 255;
+      nData[idx + 2] = ((dz * invLen) * 0.5 + 0.5) * 255;
+      nData[idx + 3] = 255;
+    }
+  }
+  nCtx.putImageData(nImg, 0, 0);
+
+  const tex = new THREE.CanvasTexture(nCanvas);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createNdathiContainerMeshes(
   labelTex: THREE.CanvasTexture,
   lidNormalTex: THREE.CanvasTexture
 ): THREE.Group {
-  const group = new THREE.Group();
-
-  const bodyMat = new THREE.MeshStandardMaterial({
+  const plasticMat = new THREE.MeshPhysicalMaterial({
     color: 0xe4e8ef,
-    roughness: 0.42,
-    metalness: 0.02,
+    roughness: 0.36,
+    metalness: 0.03,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.28
   });
 
-  const lidMat = new THREE.MeshStandardMaterial({
+  const lidMat = new THREE.MeshPhysicalMaterial({
     color: 0xe7ebf2,
-    roughness: 0.36,
-    metalness: 0.02,
+    roughness: 0.34,
+    metalness: 0.03,
     normalMap: lidNormalTex,
     normalScale: new THREE.Vector2(2.0, 2.0),
+    clearcoat: 0.44,
+    clearcoatRoughness: 0.16
   });
 
-  const labelMat = new THREE.MeshStandardMaterial({
+  const wallMat = new THREE.MeshPhysicalMaterial({
     map: labelTex,
-    roughness: 0.44,
-    metalness: 0.01,
+    color: 0xffffff,
+    roughness: 0.38,
+    metalness: 0.02,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.32
   });
 
-  const baseGeo = new THREE.CylinderGeometry(0.66, 0.54, 0.14, 48);
-  const baseMesh = new THREE.Mesh(baseGeo, bodyMat);
-  baseMesh.position.y = -0.34;
-  baseMesh.castShadow = true;
-  baseMesh.receiveShadow = true;
+  const basePts = [
+    new THREE.Vector2(0.000, -0.250),
+    new THREE.Vector2(0.415, -0.250),
+    new THREE.Vector2(0.426, -0.232),
+    new THREE.Vector2(0.418, -0.205),
+    new THREE.Vector2(0.000, -0.205)
+  ];
+  const baseMesh = new THREE.Mesh(new THREE.LatheGeometry(basePts, 112), plasticMat);
 
-  const wallGeo = new THREE.CylinderGeometry(0.79, 0.66, 0.58, 48, 1, true);
-  const wallMesh = new THREE.Mesh(wallGeo, labelMat);
-  wallMesh.position.y = 0.02;
+  const wallPts = [
+    new THREE.Vector2(0.418, -0.205),
+    new THREE.Vector2(0.515,  0.145)
+  ];
+  const wallMesh = new THREE.Mesh(new THREE.LatheGeometry(wallPts, 112), wallMat);
   wallMesh.rotation.y = Math.PI;
-  wallMesh.castShadow = true;
-  wallMesh.receiveShadow = true;
 
-  const rimGeo = new THREE.TorusGeometry(0.81, 0.048, 20, 48);
-  rimGeo.rotateX(Math.PI / 2);
-  const rimMesh = new THREE.Mesh(rimGeo, lidMat);
-  rimMesh.position.y = 0.33;
-  rimMesh.castShadow = true;
+  const rimPts = [
+    new THREE.Vector2(0.515, 0.145),
+    new THREE.Vector2(0.542, 0.160),
+    new THREE.Vector2(0.542, 0.180),
+    new THREE.Vector2(0.000, 0.180)
+  ];
+  const rimMesh = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 112), plasticMat);
 
-  const lidTopGeo = new THREE.CylinderGeometry(0.80, 0.80, 0.035, 48);
-  const lidTopMesh = new THREE.Mesh(lidTopGeo, lidMat);
-  lidTopMesh.position.y = 0.35;
-  lidTopMesh.castShadow = true;
-  lidTopMesh.receiveShadow = true;
+  const lidPts = [
+    new THREE.Vector2(0.495, 0.148),
+    new THREE.Vector2(0.554, 0.152),
+    new THREE.Vector2(0.560, 0.178),
+    new THREE.Vector2(0.554, 0.204),
+    new THREE.Vector2(0.532, 0.216),
+    new THREE.Vector2(0.472, 0.216),
+    new THREE.Vector2(0.452, 0.196),
+    new THREE.Vector2(0.395, 0.196),
+    new THREE.Vector2(0.380, 0.208),
+    new THREE.Vector2(0.000, 0.208)
+  ];
+  const lidMesh = new THREE.Mesh(new THREE.LatheGeometry(lidPts, 112), plasticMat);
 
-  group.add(baseMesh, wallMesh, rimMesh, lidTopMesh);
+  const lidTopDisc = new THREE.Mesh(new THREE.CircleGeometry(0.534, 112), lidMat);
+  lidTopDisc.rotation.x = -Math.PI * 0.5;
+  lidTopDisc.position.y = 0.219;
+
+  baseMesh.castShadow = baseMesh.receiveShadow = false;
+  wallMesh.castShadow = wallMesh.receiveShadow = false;
+  rimMesh.castShadow = rimMesh.receiveShadow = false;
+  lidMesh.castShadow = lidMesh.receiveShadow = false;
+  lidTopDisc.receiveShadow = false;
+
+  const group = new THREE.Group();
+  group.add(baseMesh, wallMesh, rimMesh, lidMesh, lidTopDisc);
   return group;
 }
-
 function drawTransparentLogoToCanvas(
   img: HTMLImageElement,
   canvas: HTMLCanvasElement | null
@@ -284,7 +383,7 @@ export default function MezquiteIntroSplash() {
 
       drawTransparentLogoToCanvas(rawImg, logoCanvasRef.current);
 
-      labelTex = await buildMezquiteLabel(rawImg);
+      labelTex = await buildCleanNdathiLabel(rawImg);
       lidNormalTex = createPlasticLidNormalMap();
       snowTex = createSnowflakeTexture();
 
@@ -396,7 +495,7 @@ export default function MezquiteIntroSplash() {
       const cans = INITIAL_POSES.map((_, idx) => {
         const outerWrapper = new THREE.Group();
         const floatWrapper = new THREE.Group();
-        const modelGroup = createMezquiteContainerMeshes(labelTex!, lidNormalTex!);
+        const modelGroup = createNdathiContainerMeshes(labelTex!, lidNormalTex!);
         modelGroup.scale.setScalar(0.88);
         modelGroup.rotation.x = 0.42;
 
@@ -665,4 +764,5 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
 
