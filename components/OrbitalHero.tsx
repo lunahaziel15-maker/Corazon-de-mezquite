@@ -139,7 +139,32 @@ export default function OrbitalHero({
     return () => clearInterval(motionInterval);
   }, []);
 
-      const buildShowcase = (): HeroShowcaseItem[] => {
+        const extractCoreConcept = (rawName: string): string => {
+    const cleaned = rawName
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .trim();
+
+    const stopWords = new Set([
+      'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas',
+      'con', 'sin', 'en', 'por', 'para', 'y', 'o', 'a', 'al',
+      'artesanal', 'artesanales', 'natural', 'naturales', 'tradicional',
+      'tradicionales', 'fresco', 'fresca', 'frescos', 'frescas',
+      'quemada', 'quemado', 'casero', 'casera', 'caseros', 'caseras',
+      'organico', 'organica', 'puro', 'pura', 'suave', 'cremoso', 'cremosa',
+      'dulce', 'rico', 'rica', 'arbol', 'vaca', 'cabra', 'rancho', 'cazo',
+      'lenta', 'coccion', 'vivos', 'cultivos', 'sabor', 'especial', 'extra'
+    ]);
+
+    const tokens = cleaned.split(/\s+/).filter(Boolean);
+    const meaningful = tokens.filter((word) => !stopWords.has(word));
+    const chosen = meaningful[0] ?? tokens[0] ?? rawName.trim();
+    return chosen.toUpperCase();
+  };
+
+  const buildShowcase = (): HeroShowcaseItem[] => {
     const allProducts = loadProducts();
     const selectedIds = loadFeaturedIds(allProducts);
     const chosen = selectedIds
@@ -150,66 +175,48 @@ export default function OrbitalHero({
     const list = chosen.length > 0 ? chosen : allProducts.slice(0, 3);
     return list.map((prod) => {
       const theme = getColorTheme(prod.accentColor);
-              const extractCoreConcept = (rawName: string): string => {
-          const cleaned = rawName
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^a-z0-9\s]/g, ' ')
-            .trim();
-
-          const stopWords = new Set([
-            'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas',
-            'con', 'sin', 'en', 'por', 'para', 'y', 'o', 'a', 'al',
-            'artesanal', 'artesanales', 'natural', 'naturales', 'tradicional',
-            'tradicionales', 'fresco', 'fresca', 'frescos', 'frescas',
-            'quemada', 'quemado', 'casero', 'casera', 'caseros', 'caseras',
-            'organico', 'organica', 'puro', 'pura', 'suave', 'cremoso', 'cremosa',
-            'dulce', 'rico', 'rica', 'arbol', 'vaca', 'cabra', 'rancho', 'cazo',
-            'lenta', 'coccion', 'vivos', 'cultivos', 'sabor', 'especial', 'extra'
-          ]);
-
-          const tokens = cleaned.split(/\s+/).filter(Boolean);
-          const meaningful = tokens.filter((word) => !stopWords.has(word));
-          const chosen = meaningful[0] ?? tokens[0] ?? rawName.trim();
-          return chosen.toUpperCase();
-        };
-
-        const coreConcept = extractCoreConcept(prod.name);
-        const words = prod.name.trim().split(/\s+/);
-
-        return {
-          id: prod.id,
-          name: words.length >= 3 ? `${words[0]} ${words[1]}` : prod.name,
-          backdropLabel: coreConcept,
-          description: prod.description,
-          weight: prod.weight,
-          category: prod.category,
-          price: prod.price,
-          titleColor: theme.titleColor,
-          bgColors: theme.gradient,
-          backdropTextColor: 'rgba(255, 255, 255, 0.22)',
-          imageUrl: prod.imageUrl,
-        };
+      const words = prod.name.trim().split(/\s+/);
+      return {
+        id: prod.id,
+        name: words.length >= 3 ? `${words[0]} ${words[1]}` : prod.name,
+        backdropLabel: extractCoreConcept(prod.name),
+        description: prod.description,
+        weight: prod.weight,
+        category: prod.category,
+        price: prod.price,
+        titleColor: theme.titleColor,
+        bgColors: theme.gradient,
+        backdropTextColor: 'rgba(255, 255, 255, 0.22)',
+        imageUrl: prod.imageUrl,
+      };
     });
   };
 
   const [showcaseItems, setShowcaseItems] = useState<HeroShowcaseItem[]>(() => buildShowcase());
 
   useEffect(() => {
-    setShowcaseItems(buildShowcase());
     const sync = () => {
       const next = buildShowcase();
-      setShowcaseItems((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      setShowcaseItems((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
+        setActiveIndex(0);
+        return next;
+      });
     };
-    const intervalId = window.setInterval(sync, 800);
+    sync();
+    const intervalId = window.setInterval(sync, 700);
     window.addEventListener('mezquite-store-updated', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener('mezquite-store-updated', sync);
       window.removeEventListener('storage', sync);
       window.removeEventListener('focus', sync);
+      window.removeEventListener('pageshow', sync);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
 
@@ -240,9 +247,7 @@ export default function OrbitalHero({
             isTransitioning ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <span className="text-[5.5rem] sm:text-[8.5rem] md:text-[12rem] font-extrabold tracking-tight uppercase leading-none whitespace-nowrap">
-            {current.backdropLabel}
-          </span>
+          <span style={{ fontSize: "clamp(4rem, 15.5vw, 10.5rem)", maxWidth: "100%" }} className="block w-full text-center px-4 font-extrabold tracking-tight uppercase leading-none break-words">{current.backdropLabel}</span>
         </div>
 
         {/* Fila superior */}
@@ -286,6 +291,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 
