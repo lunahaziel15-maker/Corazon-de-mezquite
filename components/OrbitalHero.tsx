@@ -119,20 +119,6 @@ export default function OrbitalHero({
   const [tick, setTick] = useState(0);
 
   // DuraciÃ³n de 4 segundos por producto
-    useEffect(() => {
-    const interval = setInterval(() => {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setActiveIndex((prev) => {
-          const total = Math.max(1, showcaseItems.length);
-          return (prev + 1) % total;
-        });
-        setIsTransitioning(false);
-      }, 450);
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, [showcaseItems.length]);
 
   // Movimiento continuo suave del fondo y de la imagen
   useEffect(() => {
@@ -215,6 +201,21 @@ export default function OrbitalHero({
     };
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setActiveIndex((prev) => {
+          const total = Math.max(1, showcaseItems.length);
+          return (prev + 1) % total;
+        });
+        setIsTransitioning(false);
+      }, 450);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [showcaseItems.length]);
+
   const safeIndex = showcaseItems.length > 0 ? activeIndex % showcaseItems.length : 0;
   const current = showcaseItems[safeIndex] ?? HERO_ITEMS[0];
   const rad = (tick * Math.PI) / 60;
@@ -286,6 +287,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 
