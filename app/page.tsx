@@ -154,7 +154,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => scrollToSection('inicio')}
-              className="text-lg sm:text-sm sm:text-xl font-extrabold tracking-tight leading-snug text-[#14171F] cursor-pointer"
+              className="text-lg sm:text-[13px] sm:text-xl font-extrabold tracking-tight leading-snug text-[#14171F] cursor-pointer"
             >
               MEZQUITE.
             </button>
@@ -274,7 +274,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {filteredProducts.map((item) => {
               const isPressed = pressedProductId === item.id;
               return (
