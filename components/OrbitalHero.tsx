@@ -78,12 +78,8 @@ function MovingHeroImage({
   return (
     <div className="relative flex flex-col items-center justify-center w-full">
       <div
-        style={{
-          transform: isTransitioning
-            ? 'scale(0.96) translateY(8px)'
-            : `scale(1) translateY(${floatOffset}px)`,
-        }}
-        className={`transition-all duration-[550ms] ease-in-out ${
+        style={{ transform: isTransitioning ? 'scale(0.96) translateY(8px)' : `scale(1) translateY(${floatOffset.toFixed(2)}px)` }}
+        className={`transition-opacity duration-500 ease-out ${
           isTransitioning ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -92,10 +88,10 @@ function MovingHeroImage({
             src={src}
             alt={alt}
             onError={() => setFailed(true)}
-            className="w-72 h-72 sm:w-80 sm:h-80 md:w-[26rem] md:h-[26rem] object-contain select-none pointer-events-none"
+            className="w-56 h-56 sm:w-80 sm:h-80 md:w-[26rem] md:h-[26rem] object-contain select-none pointer-events-none"
           />
         ) : (
-          <div className="w-72 h-72 sm:w-80 sm:h-80 md:w-[26rem] md:h-[26rem] flex items-center justify-center text-white/70 text-sm font-extrabold tracking-widest uppercase select-none pointer-events-none">
+          <div className="w-56 h-56 sm:w-80 sm:h-80 md:w-[26rem] md:h-[26rem] flex items-center justify-center text-white/70 text-sm font-extrabold tracking-widest uppercase select-none pointer-events-none">
             {alt}
           </div>
         )}
@@ -106,7 +102,7 @@ function MovingHeroImage({
         style={{
           transform: `scale(${isTransitioning ? 0.8 : 1 - Math.abs(floatOffset) * 0.012})`,
         }}
-        className="w-64 sm:w-72 h-6 rounded-full bg-black/45 blur-xl -mt-3 transition-all duration-[550ms] ease-in-out pointer-events-none"
+        className="w-48 sm:w-72 h-5 rounded-full bg-black/40 blur-lg -mt-2 transition-opacity duration-500 ease-out pointer-events-none"
       />
     </div>
   );
@@ -232,7 +228,7 @@ export default function OrbitalHero({
         style={{
           backgroundImage: `radial-gradient(circle at ${bgPosX}% ${bgPosY}%, ${current.bgColors[0]} 0%, ${current.bgColors[1]} 55%, ${current.bgColors[2]} 100%)`,
         }}
-        className="relative rounded-[32px] border border-[#14171F]/10 overflow-hidden min-h-[490px] md:min-h-[550px] p-6 sm:p-10 md:p-12 flex flex-col justify-between text-white transition-all duration-[550ms] ease-in-out shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
+        className="relative rounded-[32px] border border-[#14171F]/10 overflow-hidden min-h-[74svh] sm:min-h-[520px] md:min-h-[550px] p-6 sm:p-10 md:p-12 flex flex-col justify-between text-white transition-all duration-[550ms] ease-in-out shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
       >
         {/* Letras grandes del nombre del producto atrÃ¡s de la imagen */}
         <div className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center overflow-hidden z-0 px-2">
