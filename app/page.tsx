@@ -475,7 +475,7 @@ export default function HomePage() {
               </div>
               <button
                 type="button"
-                onClick={() => setCartOpen(false)}
+                onClick={() => { if (cart.length === 0) return; window.open(buildWhatsAppOrderUrl(), '_blank', 'noopener,noreferrer'); }}
                 className="w-full rounded-full bg-[#14171F] hover:bg-[#881337] text-white py-3 text-sm font-extrabold transition cursor-pointer"
               >
                 Continuar con el pedido
