@@ -569,7 +569,7 @@ export default function MezquiteIntroSplash() {
 
         const uShift = THREE.MathUtils.clamp((tSource - 1.3) / 3.0, 0, 1);
         const shiftEase = uShift * uShift * (3 - 2 * uShift);
-        parentGroup.position.x = 1.38 * shiftEase;
+        parentGroup.position.x = 1.58 * shiftEase;
         parentGroup.position.y = 0.08;
 
         cans.forEach((can, i) => {
@@ -702,13 +702,13 @@ export default function MezquiteIntroSplash() {
           />
         </div>
 
-                        <h2
+                                <h2
           ref={headingEndRef}
           style={{
             position: 'absolute',
             top: '47%',
             left: 'clamp(28px, 4.2vw, 68px)',
-            maxWidth: '50vw',
+            maxWidth: '46vw',
             transform: 'translateY(-50%)',
             margin: 0,
             zIndex: 4,
@@ -716,15 +716,16 @@ export default function MezquiteIntroSplash() {
             fontWeight: 700,
             letterSpacing: '-0.025em',
             lineHeight: 0.96,
+            color: '#14171F',
             fontSize: 'clamp(3.2rem, 7.2vw, 6.6rem)',
             opacity: 0,
             willChange: 'opacity, transform',
-            textShadow: '0 6px 24px rgba(31, 20, 13, 0.12)',
+            textShadow: '0 6px 24px rgba(20, 23, 31, 0.12)',
           }}
         >
-          <span style={{ color: '#4a2511' }}>Comparte</span>
+          <span>Comparte</span>
           <br />
-          <span style={{ color: '#78191b' }}>la dulzura.</span>
+          <span>la dulzura.</span>
         </h2>
       </div>
 
@@ -745,6 +746,7 @@ export default function MezquiteIntroSplash() {
   </div>
   );
 }
+
 
 
 
