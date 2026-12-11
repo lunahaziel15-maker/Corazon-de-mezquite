@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_PRODUCTS, loadProducts } from '@/lib/mezquiteStore';
+import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts } from '@/lib/mezquiteStore';
 import Link from 'next/link';
 import OrbitalHero, { HeroShowcaseItem } from '@/components/OrbitalHero';
 
@@ -117,6 +117,25 @@ export default function HomePage() {
 
   const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
   const totalPrice = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
+  const handleContinueOrder = () => {
+    if (cart.length === 0) return;
+    const totalAmount = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
+    const lines = [
+      'Hola Corazón Mezquite, quiero realizar el siguiente pedido:',
+      '',
+      ...cart.map(
+        (entry) =>
+          `• ${entry.qty}x ${entry.product.name} (${entry.product.weight}) — ${(
+            entry.product.price * entry.qty
+          ).toFixed(2)}`
+      ),
+      '',
+      `Total: ${totalAmount.toFixed(2)}`,
+    ];
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
 
   return (
     <div className="min-h-screen bg-white text-[#14171F] scroll-smooth">
@@ -382,7 +401,7 @@ export default function HomePage() {
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
               <h3 className="font-extrabold text-base text-[#14171F]">Pedido Directo</h3>
               <p className="text-sm text-[#52525B] mt-1">
-                Arma tu selecciÃ³n al instante y revisa el total de tu carrito sin complicaciones.
+                Arma tu selección al instante y revisa el total de tu carrito sin complicaciones.
               </p>
             </div>
           </div>
@@ -401,7 +420,7 @@ export default function HomePage() {
                   onClick={() => setCartOpen(false)}
                   className="text-sm font-bold text-[#52525B] hover:text-[#14171F] cursor-pointer"
                 >
-                  Cerrar âœ•
+                  Cerrar ✕
                 </button>
               </div>
 
@@ -461,3 +480,4 @@ export default function HomePage() {
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getColorTheme, loadFeaturedIds, loadProducts } from '@/lib/mezquiteStore';
 
 export interface HeroShowcaseItem {
@@ -139,7 +139,7 @@ export default function OrbitalHero({
     return () => clearInterval(motionInterval);
   }, []);
 
-    const showcaseItems = useMemo<HeroShowcaseItem[]>(() => {
+      const buildShowcase = (): HeroShowcaseItem[] => {
     const allProducts = loadProducts();
     const selectedIds = loadFeaturedIds(allProducts);
     const chosen = selectedIds
@@ -164,6 +164,19 @@ export default function OrbitalHero({
         imageUrl: prod.imageUrl,
       };
     });
+  };
+
+  const [showcaseItems, setShowcaseItems] = useState<HeroShowcaseItem[]>(() => buildShowcase());
+
+  useEffect(() => {
+    setShowcaseItems(buildShowcase());
+    const sync = () => setShowcaseItems(buildShowcase());
+    window.addEventListener('mezquite-store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('mezquite-store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
   }, []);
 
   const safeIndex = showcaseItems.length > 0 ? activeIndex % showcaseItems.length : 0;
@@ -239,3 +252,4 @@ export default function OrbitalHero({
     </section>
   );
 }
+

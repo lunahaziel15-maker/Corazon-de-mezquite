@@ -147,10 +147,8 @@ export default function AdminPanelPage() {
     const finalColor = chosenColor || firstFreeColor;
 
     let updatedList: ProductItem[];
-    let savedId: number;
 
     if (form.id !== null) {
-      savedId = form.id;
       updatedList = products.map((p) =>
         p.id === form.id
           ? {
@@ -170,7 +168,6 @@ export default function AdminPanelPage() {
     } else {
       const nextId =
         products.reduce((max, item) => (item.id > max ? item.id : max), 0) + 1;
-      savedId = nextId;
       const newProduct: ProductItem = {
         id: nextId,
         name: cleanName,
@@ -183,18 +180,13 @@ export default function AdminPanelPage() {
         accentColor: finalColor,
       };
       updatedList = [...products, newProduct];
-      setStatusMessage(`Producto "${cleanName}" agregado.`);
+      setStatusMessage(
+        `Producto "${cleanName}" agregado al catálogo. Si deseas ponerlo en el carrusel destacado, selecciónalo arriba.`
+      );
     }
 
     setProducts(updatedList);
     saveProducts(updatedList);
-
-    if (featuredIds.length < 3 && !featuredIds.includes(savedId)) {
-      const nextFeatured = [...featuredIds, savedId].slice(0, 3);
-      setFeaturedIds(nextFeatured);
-      saveFeaturedIds(nextFeatured);
-    }
-
     setForm(EMPTY_FORM);
   };
 
@@ -204,18 +196,8 @@ export default function AdminPanelPage() {
     saveProducts(updatedList);
 
     const remainingFeatured = featuredIds.filter((fid) => fid !== id);
-    const filledFeatured =
-      remainingFeatured.length >= 3
-        ? remainingFeatured.slice(0, 3)
-        : [
-            ...remainingFeatured,
-            ...updatedList
-              .map((p) => p.id)
-              .filter((pid) => !remainingFeatured.includes(pid)),
-          ].slice(0, 3);
-
-    setFeaturedIds(filledFeatured);
-    saveFeaturedIds(filledFeatured);
+    setFeaturedIds(remainingFeatured);
+    saveFeaturedIds(remainingFeatured);
 
     if (form.id === id) {
       setForm(EMPTY_FORM);
@@ -230,13 +212,15 @@ export default function AdminPanelPage() {
         next = prev.filter((item) => item !== id);
       } else {
         if (prev.length >= 3) {
-          setStatusMessage('Solo puedes seleccionar 3 productos destacados. Quita uno antes de elegir otro.');
+          setStatusMessage(
+            'Ya tienes 3 productos destacados elegidos. Haz clic en uno marcado para quitarlo y elegir otro.'
+          );
           return prev;
         }
         next = [...prev, id];
       }
       saveFeaturedIds(next);
-      setStatusMessage('Selección de productos destacados guardada.');
+      setStatusMessage(`Destacados del carrusel actualizados (${next.length}/3 seleccionados).`);
       return next;
     });
   };
@@ -337,7 +321,7 @@ export default function AdminPanelPage() {
             <div>
               <h2 className="text-lg font-bold">3 Productos Destacados del Carrusel</h2>
               <p className="text-xs text-black/60">
-                Selecciona exactamente 3 productos para el showcase superior ({featuredIds.length}/3 seleccionados).
+                Elige hasta 3 productos para mostrar en el carrusel superior ({featuredIds.length}/3 seleccionados). Los productos nuevos no se agregan solos.
               </p>
             </div>
           </div>
@@ -364,7 +348,9 @@ export default function AdminPanelPage() {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold truncate">{item.name}</p>
-                    <p className="text-xs text-black/60 truncate">{item.tagline}</p>
+                    <p className="text-xs text-black/60 truncate">
+                      {isFeatured ? 'En carrusel destacado' : 'Toca para destacar'}
+                    </p>
                   </div>
                   <span
                     className="w-4 h-4 rounded-full shrink-0 border border-black/20"
@@ -486,9 +472,9 @@ export default function AdminPanelPage() {
 
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-black/70">
-                Color del producto (sin repetir)
+                Color del producto (24 colores, sin repetir)
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
                 {COLOR_PALETTE.map((color) => {
                   const owner = usedColorsByOtherProducts.get(color.hex.toUpperCase());
                   const isTaken = Boolean(owner);
@@ -501,7 +487,7 @@ export default function AdminPanelPage() {
                       disabled={isTaken}
                       onClick={() => setForm((p) => ({ ...p, accentColor: color.hex }))}
                       title={isTaken ? `En uso por ${owner}` : color.name}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium text-left transition ${
+                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-medium text-left transition ${
                         isTaken
                           ? 'opacity-40 cursor-not-allowed border-black/10 bg-black/5 line-through'
                           : isSelected
