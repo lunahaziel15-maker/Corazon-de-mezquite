@@ -702,13 +702,13 @@ export default function MezquiteIntroSplash() {
           />
         </div>
 
-        <h2
+                <h2
           ref={headingEndRef}
           style={{
             position: 'absolute',
             top: '47%',
             left: 'clamp(28px, 4.2vw, 68px)',
-            maxWidth: '42vw',
+            maxWidth: '50vw',
             transform: 'translateY(-50%)',
             margin: 0,
             zIndex: 4,
@@ -716,16 +716,15 @@ export default function MezquiteIntroSplash() {
             fontWeight: 800,
             letterSpacing: '-0.035em',
             lineHeight: 0.98,
-            color: '#1f140d',
-            fontSize: 'clamp(2.85rem, 6.1vw, 5.55rem)',
+            fontSize: 'clamp(3.2rem, 7.2vw, 6.6rem)',
             opacity: 0,
             willChange: 'opacity, transform',
             textShadow: '0 6px 24px rgba(31, 20, 13, 0.12)',
           }}
         >
-          Comparte
+          <span style={{ color: '#4a2511' }}>Comparte</span>
           <br />
-          la dulzura.
+          <span style={{ color: '#d62828' }}>la dulzura.</span>
         </h2>
       </div>
 
@@ -746,6 +745,7 @@ export default function MezquiteIntroSplash() {
   </div>
   );
 }
+
 
 
 
