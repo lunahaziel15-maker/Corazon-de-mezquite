@@ -513,10 +513,10 @@ export default function MezquiteIntroSplash() {
         const h = Math.max(1, wrap.clientHeight || window.innerHeight);
         const aspect = w / h;
         camera.aspect = aspect;
-        camera.position.z = aspect < 0.65 ? 6.6 : aspect < 1.0 ? 5.2 : 4.95;
+        camera.position.z = aspect < 0.65 ? 6.5 : aspect < 1.0 ? 5.05 : 4.80;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        parentGroup.scale.setScalar(aspect < 0.65 ? 0.66 : aspect < 1.0 ? 0.88 : 1.12);
+        parentGroup.scale.setScalar(aspect < 0.65 ? 0.70 : aspect < 1.0 ? 0.93 : 1.18);
       }
 
       window.addEventListener('resize', updateFraming);
@@ -766,6 +766,7 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
 
 
 
