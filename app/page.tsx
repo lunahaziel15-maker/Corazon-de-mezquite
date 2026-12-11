@@ -39,14 +39,20 @@ export default function HomePage() {
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
   const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
 
-  useEffect(() => {
-    setProducts(loadProducts());
-    const sync = () => setProducts(loadProducts());
-    window.addEventListener('mezquite-store-updated', sync);
-    window.addEventListener('storage', sync);
+    useEffect(() => {
+    const refreshAll = () => {
+      setProducts(loadProducts());
+    };
+    refreshAll();
+    window.addEventListener('mezquite-store-updated', refreshAll);
+    window.addEventListener('storage', refreshAll);
+    window.addEventListener('focus', refreshAll);
+    document.addEventListener('visibilitychange', refreshAll);
     return () => {
-      window.removeEventListener('mezquite-store-updated', sync);
-      window.removeEventListener('storage', sync);
+      window.removeEventListener('mezquite-store-updated', refreshAll);
+      window.removeEventListener('storage', refreshAll);
+      window.removeEventListener('focus', refreshAll);
+      document.removeEventListener('visibilitychange', refreshAll);
     };
   }, []);
 
@@ -387,21 +393,21 @@ export default function HomePage() {
         <section id="beneficios" className="max-w-7xl mx-auto px-4 py-12 border-t border-[#E4E4E7] scroll-mt-24">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
-              <h3 className="font-extrabold text-base text-[#14171F]">ElaboraciÃ³n Artesanal</h3>
+              <h3 className="font-extrabold text-base text-[#14171F]">Elaboración Artesanal</h3>
               <p className="text-sm text-[#52525B] mt-1">
                 Recetas tradicionales cuidadas en cada lote para conservar sabor y textura.
               </p>
             </div>
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
-              <h3 className="font-extrabold text-base text-[#14171F]">Cadena de FrÃ­o</h3>
+              <h3 className="font-extrabold text-base text-[#14171F]">Cadena de Frío</h3>
               <p className="text-sm text-[#52525B] mt-1">
-                ConservaciÃ³n adecuada para que cada producto llegue fresco hasta tu mesa.
+                Conservación adecuada para que cada producto llegue fresco hasta tu mesa.
               </p>
             </div>
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
               <h3 className="font-extrabold text-base text-[#14171F]">Pedido Directo</h3>
               <p className="text-sm text-[#52525B] mt-1">
-                Arma tu selección al instante y revisa el total de tu carrito sin complicaciones.
+                Arma tu selecciónes.
               </p>
             </div>
           </div>
@@ -480,4 +486,5 @@ export default function HomePage() {
     </div>
   );
 }
+
 

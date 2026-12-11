@@ -173,9 +173,11 @@ export default function OrbitalHero({
     const sync = () => setShowcaseItems(buildShowcase());
     window.addEventListener('mezquite-store-updated', sync);
     window.addEventListener('storage', sync);
+    window.addEventListener('focus', sync);
     return () => {
       window.removeEventListener('mezquite-store-updated', sync);
       window.removeEventListener('storage', sync);
+      window.removeEventListener('focus', sync);
     };
   }, []);
 
@@ -252,4 +254,5 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 

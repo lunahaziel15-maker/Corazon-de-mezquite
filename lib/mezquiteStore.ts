@@ -1,6 +1,6 @@
 ﻿export type ProductCategory = 'Yogurt' | 'Cajeta' | 'Queso';
 
-// Cambia este número por el WhatsApp real de Corazón Mezquite (código de país + número, sin + ni espacios)
+// Reemplaza por el número real de WhatsApp (código de país + número, sin + ni espacios)
 export const WHATSAPP_PHONE = '524770000000';
 
 export interface ProductItem {
@@ -44,9 +44,17 @@ export const COLOR_PALETTE: ColorOption[] = [
   { name: 'Menta Fresca', hex: '#10B981', gradient: ['#6EE7B7', '#10B981', '#065F46'], titleColor: '#047857' },
   { name: 'Cobalto', hex: '#1D4ED8', gradient: ['#60A5FA', '#1D4ED8', '#1E3A8A'], titleColor: '#1E40AF' },
   { name: 'Mostaza', hex: '#CA8A04', gradient: ['#FDE047', '#CA8A04', '#713F12'], titleColor: '#854D0E' },
-  { name: 'Rosa Pastel Intenso', hex: '#EC4899', gradient: ['#F9A8D4', '#EC4899', '#831843'], titleColor: '#9D174D' },
+  { name: 'Rosa Chicle', hex: '#EC4899', gradient: ['#F9A8D4', '#EC4899', '#831843'], titleColor: '#9D174D' },
   { name: 'Pizarra Azul', hex: '#334155', gradient: ['#94A3B8', '#334155', '#0F172A'], titleColor: '#1E293B' },
   { name: 'Cacao Tostado', hex: '#5C2C16', gradient: ['#A16207', '#5C2C16', '#271108'], titleColor: '#451A03' },
+  { name: 'Durazno Pastel', hex: '#FB923C', gradient: ['#FED7AA', '#FB923C', '#C2410C'], titleColor: '#9A3412' },
+  { name: 'Lavanda Suave', hex: '#8B5CF6', gradient: ['#DDD6FE', '#8B5CF6', '#5B21B6'], titleColor: '#4C1D95' },
+  { name: 'Pistache', hex: '#84CC16', gradient: ['#ECFCCB', '#84CC16', '#3F6212'], titleColor: '#365314' },
+  { name: 'Aqua Marino', hex: '#14B8A6', gradient: ['#99F6E4', '#14B8A6', '#115E59'], titleColor: '#134E4A' },
+  { name: 'Fresa Dulce', hex: '#F43F5E', gradient: ['#FFE4E6', '#F43F5E', '#9F1239'], titleColor: '#881337' },
+  { name: 'Marino Profundo', hex: '#1E3A8A', gradient: ['#93C5FD', '#1E3A8A', '#172554'], titleColor: '#1E3A8A' },
+  { name: 'Canela Especiada', hex: '#9A3412', gradient: ['#FDBA74', '#9A3412', '#431407'], titleColor: '#431407' },
+  { name: 'Oliva Ranchero', hex: '#4D7C0F', gradient: ['#BEF264', '#4D7C0F', '#1A2E05'], titleColor: '#365314' },
 ];
 
 export const DEFAULT_PRODUCTS: ProductItem[] = [
@@ -140,7 +148,7 @@ export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): num
       const cleaned = Array.from(
         new Set(parsed.map((n) => Number(n)).filter((n) => validIds.has(n)))
       ).slice(0, 3);
-      if (cleaned.length > 0) return cleaned;
+      return cleaned;
     }
     return fallback;
   } catch {
