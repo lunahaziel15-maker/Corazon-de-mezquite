@@ -131,7 +131,7 @@ export default function HomePage() {
           <div className="flex items-center gap-4 md:gap-6">
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+              onClick={() => scrollToSection('inicio')}
               className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14171F] cursor-pointer"
             >
               MEZQUITE.
@@ -139,14 +139,14 @@ export default function HomePage() {
             <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-[#52525B]">
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+                onClick={() => scrollToSection('inicio')}
                 className="hover:text-[#14171F] transition cursor-pointer"
               >
                 Inicio
               </button>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+                onClick={() => scrollToSection('productos')}
                 className="hover:text-[#14171F] transition cursor-pointer"
               >
                 Productos
@@ -171,7 +171,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+              onClick={() => setCartOpen(true)}
               className="flex items-center gap-2 rounded-full bg-[#14171F] hover:bg-[#881337] text-white px-4 py-2 text-sm font-bold transition cursor-pointer"
             >
               <span>Carrito</span>
@@ -185,14 +185,14 @@ export default function HomePage() {
           <nav className="w-full md:hidden flex items-center justify-center gap-6 pt-1.5 pb-1 border-t border-[#F4F4F5] text-xs font-bold text-[#52525B]">
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+              onClick={() => scrollToSection('inicio')}
               className="hover:text-[#14171F] active:text-[#14171F] transition cursor-pointer"
             >
               Inicio
             </button>
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+              onClick={() => scrollToSection('productos')}
               className="hover:text-[#14171F] active:text-[#14171F] transition cursor-pointer"
             >
               Productos
@@ -238,7 +238,7 @@ export default function HomePage() {
                   <button
                     key={cat}
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+                    onClick={() => setSelectedCat(cat)}
                     className={`rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer ${
                       active
                         ? 'bg-[#14171F] text-white'
@@ -259,7 +259,7 @@ export default function HomePage() {
                 <div
                   key={item.id}
                   onTouchStart={() => setPressedProductId(item.id)}
-                  onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+                  onClick={() => handleProductCardTap(item)}
                   style={
                     {
                       '--card-accent': item.accentColor,
@@ -403,7 +403,7 @@ export default function HomePage() {
                 <h3 className="text-lg font-extrabold text-[#14171F]">Tu carrito ({totalItems})</h3>
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
+                  onClick={() => setCartOpen(false)}
                   className="text-sm font-bold text-[#52525B] hover:text-[#14171F] cursor-pointer"
                 >
                   Cerrar ✕
