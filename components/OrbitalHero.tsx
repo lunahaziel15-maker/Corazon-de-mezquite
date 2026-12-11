@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { getColorTheme, loadFeaturedIds, loadProducts, subscribeStoreUpdates } from '@/lib/mezquiteStore';
@@ -235,18 +235,17 @@ export default function OrbitalHero({
         className="relative rounded-[32px] border border-[#14171F]/10 overflow-hidden min-h-[490px] md:min-h-[550px] p-6 sm:p-10 md:p-12 flex flex-col justify-between text-white transition-all duration-[550ms] ease-in-out shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
       >
         {/* Letras grandes del nombre del producto atrÃ¡s de la imagen */}
-        <div
-          style={{
-            color: current.backdropTextColor,
-            transform: `translateX(${Math.sin(rad * 0.4) * 18}px) ${
-              isTransitioning ? 'scale(0.97)' : 'scale(1)'
-            }`,
-          }}
-          className={`pointer-events-none select-none z-0 absolute inset-0 flex items-center justify-center overflow-hidden transition-all duration-[550ms] ease-in-out ${
-            isTransitioning ? 'opacity-0' : 'opacity-100'
-          }`}
-        >
-          <span style={{ fontSize: "clamp(3rem, 11vw, 7.5rem)", maxWidth: "100%" }} className="block w-full text-center px-6 font-extrabold tracking-tight uppercase leading-none truncate">{current.backdropLabel}</span>
+        <div className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center overflow-hidden z-0 px-2">
+          <span
+            style={{
+              fontSize: 'clamp(4.5rem, 21vw, 17.5rem)',
+              letterSpacing: '-0.04em',
+              lineHeight: 0.85,
+            }}
+            className="block w-full text-center font-black uppercase text-white/25 whitespace-nowrap"
+          >
+            {current.backdropLabel}
+          </span>
         </div>
 
         {/* Fila superior */}
