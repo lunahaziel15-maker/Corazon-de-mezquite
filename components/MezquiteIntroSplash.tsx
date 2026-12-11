@@ -516,7 +516,7 @@ export default function MezquiteIntroSplash() {
         camera.position.z = aspect < 0.65 ? 6.9 : 5.2;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        parentGroup.scale.setScalar(aspect < 0.65 ? 0.56 : aspect < 1.0 ? 0.74 : 0.88);
+        parentGroup.scale.setScalar(aspect < 0.65 ? 0.62 : aspect < 1.0 ? 0.82 : 1.03);
       }
 
       window.addEventListener('resize', updateFraming);
@@ -766,6 +766,7 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
 
 
 
