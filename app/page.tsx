@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts, subscribeStoreUpdates, type ProductItem } from '@/lib/mezquiteStore';
@@ -186,7 +186,7 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Barra de navegaciÃ³n visible en celular */}
+          {/* Barra de navegación visible en celular */}
           <nav className="w-full md:hidden flex items-center justify-center gap-6 pt-1.5 pb-1 border-t border-[#F4F4F5] text-xs font-bold text-[#52525B]">
             <button
               type="button"
@@ -213,10 +213,10 @@ export default function HomePage() {
       </header>
 
       <main id="inicio">
-        {/* SecciÃ³n principal de presentaciÃ³n */}
+        {/* Sección principal de presentación */}
         <OrbitalHero onAddProduct={handleAddFromHero} />
 
-        {/* CatÃ¡logo de productos */}
+        {/* Catálogo de productos */}
         <section id="productos" className="max-w-7xl mx-auto px-4 py-12 scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
@@ -374,7 +374,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* SecciÃ³n de Beneficios en pÃ¡gina */}
+        {/* Sección de Beneficios en página */}
         <section id="beneficios" className="max-w-7xl mx-auto px-4 py-12 border-t border-[#E4E4E7] scroll-mt-24">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
@@ -417,7 +417,7 @@ export default function HomePage() {
 
               {cart.length === 0 ? (
                 <p className="text-sm text-[#71717A] py-12 text-center">
-                  AÃºn no agregas productos a tu pedido.
+                  Aún no agregas productos a tu pedido.
                 </p>
               ) : (
                 <div className="divide-y divide-[#F4F4F5] mt-2">
@@ -426,7 +426,7 @@ export default function HomePage() {
                       <div>
                         <p className="font-bold text-sm text-[#14171F]">{product.name}</p>
                         <p className="text-xs text-[#71717A]">
-                          ${product.price} MXN Â· {product.weight}
+                          ${product.price} MXN · {product.weight}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -435,7 +435,7 @@ export default function HomePage() {
                           onClick={() => updateQty(product.id, -1)}
                           className="w-7 h-7 rounded-full border border-[#E4E4E7] font-bold text-sm cursor-pointer"
                         >
-                          âˆ’
+                          −
                         </button>
                         <span className="text-sm font-extrabold w-5 text-center">{qty}</span>
                         <button
