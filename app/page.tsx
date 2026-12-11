@@ -94,6 +94,28 @@ export default function HomePage() {
     );
   };
 
+  const buildWhatsAppOrderUrl = () => {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    const orderNumber = `MEZ-${yy}${mm}${dd}-${rand}`;
+
+    const itemsLines = cart
+      .map((entry) => `- ${entry.qty} ${entry.product.name}`)
+      .join('\n');
+
+    const message = [
+      `Buen día, me gustaría pedir con el número de pedido #${orderNumber}:`,
+      itemsLines,
+      '',
+      'Quedo en espera de su confirmación. Muchas gracias.',
+    ].join('\n');
+
+    return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+  };
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
