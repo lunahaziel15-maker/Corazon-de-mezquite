@@ -39,17 +39,23 @@ export default function HomePage() {
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
   const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
 
-      useEffect(() => {
+        useEffect(() => {
     const syncStore = () => {
-      setProducts(loadProducts());
+      const latest = loadProducts();
+      setProducts((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(latest)) return prev;
+        return latest;
+      });
     };
     syncStore();
+    const intervalId = window.setInterval(syncStore, 800);
     window.addEventListener('mezquite-store-updated', syncStore);
     window.addEventListener('storage', syncStore);
     window.addEventListener('focus', syncStore);
     window.addEventListener('pageshow', syncStore);
     document.addEventListener('visibilitychange', syncStore);
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener('mezquite-store-updated', syncStore);
       window.removeEventListener('storage', syncStore);
       window.removeEventListener('focus', syncStore);
@@ -488,6 +494,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 

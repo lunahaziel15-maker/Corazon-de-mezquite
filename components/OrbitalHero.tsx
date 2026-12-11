@@ -170,7 +170,11 @@ export default function OrbitalHero({
 
   useEffect(() => {
     setShowcaseItems(buildShowcase());
-    const sync = () => setShowcaseItems(buildShowcase());
+    const sync = () => {
+      const next = buildShowcase();
+      setShowcaseItems((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const intervalId = window.setInterval(sync, 800);
     window.addEventListener('mezquite-store-updated', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
@@ -254,6 +258,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 
