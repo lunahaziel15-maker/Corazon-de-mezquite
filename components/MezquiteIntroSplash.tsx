@@ -68,7 +68,7 @@ function createCleanStudioEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   return rt.texture;
 }
 
-async function buildCleanNdathiLabel(): Promise<THREE.CanvasTexture> {
+async function buildCleanNdathiLabel(sourceImg?: HTMLImageElement): Promise<THREE.CanvasTexture> {
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
   canvas.height = 512;
@@ -84,12 +84,14 @@ async function buildCleanNdathiLabel(): Promise<THREE.CanvasTexture> {
   const cx = canvas.width * 0.5;
 
   try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const im = new Image();
-      im.src = '/images/mezquite-logo.jpg';
-      im.onload = () => res(im);
-      im.onerror = rej;
-    });
+    const img =
+      sourceImg ??
+      (await new Promise<HTMLImageElement>((res, rej) => {
+        const im = new Image();
+        im.src = '/images/mezquite-logo.jpg';
+        im.onload = () => res(im);
+        im.onerror = rej;
+      }));
 
     const cropX = img.width * 0.14;
     const cropY = img.height * 0.03;
@@ -764,5 +766,6 @@ export default function MezquiteIntroSplash() {
     </div>
   );
 }
+
 
 
