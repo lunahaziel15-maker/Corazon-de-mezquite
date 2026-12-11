@@ -80,13 +80,8 @@ export default function HomePage() {
     setCartOpen(true);
   };
 
-  const handleProductCardTap = (item: ProductItem) => {
+    const handleProductCardTap = (item: ProductItem) => {
     setPressedProductId(item.id);
-    addToCart(item, 1);
-    window.setTimeout(() => {
-      setCartOpen(true);
-      setPressedProductId(null);
-    }, 320);
   };
 
   const updateQty = (productId: number, delta: number) => {
@@ -136,7 +131,7 @@ export default function HomePage() {
           <div className="flex items-center gap-4 md:gap-6">
             <button
               type="button"
-              onClick={() => scrollToSection('inicio')}
+              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
               className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14171F] cursor-pointer"
             >
               MEZQUITE.
@@ -144,14 +139,14 @@ export default function HomePage() {
             <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-[#52525B]">
               <button
                 type="button"
-                onClick={() => scrollToSection('inicio')}
+                onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
                 className="hover:text-[#14171F] transition cursor-pointer"
               >
                 Inicio
               </button>
               <button
                 type="button"
-                onClick={() => scrollToSection('productos')}
+                onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
                 className="hover:text-[#14171F] transition cursor-pointer"
               >
                 Productos
@@ -176,7 +171,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => setCartOpen(true)}
+              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
               className="flex items-center gap-2 rounded-full bg-[#14171F] hover:bg-[#881337] text-white px-4 py-2 text-sm font-bold transition cursor-pointer"
             >
               <span>Carrito</span>
@@ -190,14 +185,14 @@ export default function HomePage() {
           <nav className="w-full md:hidden flex items-center justify-center gap-6 pt-1.5 pb-1 border-t border-[#F4F4F5] text-xs font-bold text-[#52525B]">
             <button
               type="button"
-              onClick={() => scrollToSection('inicio')}
+              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
               className="hover:text-[#14171F] active:text-[#14171F] transition cursor-pointer"
             >
               Inicio
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('productos')}
+              onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
               className="hover:text-[#14171F] active:text-[#14171F] transition cursor-pointer"
             >
               Productos
@@ -243,7 +238,7 @@ export default function HomePage() {
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setSelectedCat(cat)}
+                    onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
                     className={`rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer ${
                       active
                         ? 'bg-[#14171F] text-white'
@@ -264,7 +259,7 @@ export default function HomePage() {
                 <div
                   key={item.id}
                   onTouchStart={() => setPressedProductId(item.id)}
-                  onClick={() => handleProductCardTap(item)}
+                  onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
                   style={
                     {
                       '--card-accent': item.accentColor,
@@ -408,7 +403,7 @@ export default function HomePage() {
                 <h3 className="text-lg font-extrabold text-[#14171F]">Tu carrito ({totalItems})</h3>
                 <button
                   type="button"
-                  onClick={() => setCartOpen(false)}
+                  onClick={(e) => { e.stopPropagation(); addToCart(item, 1); setCartOpen(true); }}
                   className="text-sm font-bold text-[#52525B] hover:text-[#14171F] cursor-pointer"
                 >
                   Cerrar ✕
