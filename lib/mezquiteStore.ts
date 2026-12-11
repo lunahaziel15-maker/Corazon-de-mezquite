@@ -97,6 +97,60 @@ export const DEFAULT_FEATURED_IDS: [number, number, number] = [1, 2, 3];
 
 const PRODUCTS_KEY = 'mezquite_products_v1';
 const FEATURED_KEY = 'mezquite_featured_ids_v1';
+const CHANNEL_NAME = 'mezquite_store_channel_v1';
+
+declare global {
+  interface Window {
+    __MEZQUITE_MEMORY_PRODUCTS__?: ProductItem[];
+    __MEZQUITE_MEMORY_FEATURED__?: number[];
+    __MEZQUITE_BROADCAST__?: BroadcastChannel;
+  }
+}
+
+function notifyStoreUpdated(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event('mezquite-store-updated'));
+  try {
+    if (!window.__MEZQUITE_BROADCAST__ && typeof BroadcastChannel !== 'undefined') {
+      window.__MEZQUITE_BROADCAST__ = new BroadcastChannel(CHANNEL_NAME);
+    }
+    window.__MEZQUITE_BROADCAST__?.postMessage({ type: 'updated', ts: Date.now() });
+  } catch {
+    // Ignorar si BroadcastChannel no está disponible
+  }
+}
+
+export function subscribeStoreUpdates(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('mezquite-store-updated', callback);
+  window.addEventListener('storage', callback);
+  window.addEventListener('focus', callback);
+  window.addEventListener('pageshow', callback);
+  document.addEventListener('visibilitychange', callback);
+
+  let channel: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = () => callback();
+    }
+  } catch {
+    channel = null;
+  }
+
+  return () => {
+    window.removeEventListener('mezquite-store-updated', callback);
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('focus', callback);
+    window.removeEventListener('pageshow', callback);
+    document.removeEventListener('visibilitychange', callback);
+    try {
+      channel?.close();
+    } catch {
+      // Ignorar
+    }
+  };
+}
 
 export function getColorTheme(hex: string): ColorOption {
   const normalized = hex.trim().toUpperCase();
@@ -108,13 +162,6 @@ export function getColorTheme(hex: string): ColorOption {
     gradient: ['#F59E0B', normalized || '#EA580C', '#4C0519'],
     titleColor: '#14171F',
   };
-}
-
-declare global {
-  interface Window {
-    __MEZQUITE_MEMORY_PRODUCTS__?: ProductItem[];
-    __MEZQUITE_MEMORY_FEATURED__?: number[];
-  }
 }
 
 export function loadProducts(): ProductItem[] {
@@ -129,7 +176,7 @@ export function loadProducts(): ProductItem[] {
       }
     }
   } catch {
-    // Si localStorage falla, revisar respaldo en memoria
+    // Revisar respaldo en memoria
   }
   if (Array.isArray(window.__MEZQUITE_MEMORY_PRODUCTS__) && window.__MEZQUITE_MEMORY_PRODUCTS__.length > 0) {
     return window.__MEZQUITE_MEMORY_PRODUCTS__;
@@ -143,9 +190,9 @@ export function saveProducts(products: ProductItem[]): void {
   try {
     window.localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
   } catch {
-    // Si supera la cuota de localStorage, mantener en memoria y notificar actualización
+    // Mantener en memoria si hay límite de cuota
   }
-  window.dispatchEvent(new Event('mezquite-store-updated'));
+  notifyStoreUpdated();
 }
 
 export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): number[] {
@@ -166,7 +213,7 @@ export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): num
       }
     }
   } catch {
-    // Revisar respaldo en memoria
+    // Revisar memoria
   }
   if (Array.isArray(window.__MEZQUITE_MEMORY_FEATURED__)) {
     return window.__MEZQUITE_MEMORY_FEATURED__.filter((n) => validIds.has(n)).slice(0, 3);
@@ -185,7 +232,5 @@ export function saveFeaturedIds(ids: number[]): void {
   } catch {
     // Mantener en memoria si hay límite de cuota
   }
-  window.dispatchEvent(new Event('mezquite-store-updated'));
+  notifyStoreUpdated();
 }
-
-

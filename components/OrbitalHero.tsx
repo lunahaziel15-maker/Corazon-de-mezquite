@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
-import { getColorTheme, loadFeaturedIds, loadProducts } from '@/lib/mezquiteStore';
+import { getColorTheme, loadFeaturedIds, loadProducts, subscribeStoreUpdates } from '@/lib/mezquiteStore';
 
 export interface HeroShowcaseItem {
   id: number;
@@ -119,17 +119,20 @@ export default function OrbitalHero({
   const [tick, setTick] = useState(0);
 
   // DuraciÃ³n de 4 segundos por producto
-  useEffect(() => {
+    useEffect(() => {
     const interval = setInterval(() => {
       setIsTransitioning(true);
       setTimeout(() => {
-        setActiveIndex((prev) => (prev + 1) % Math.max(1, showcaseItems.length));
+        setActiveIndex((prev) => {
+          const total = Math.max(1, showcaseItems.length);
+          return (prev + 1) % total;
+        });
         setIsTransitioning(false);
       }, 450);
     }, 4000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [showcaseItems.length]);
 
   // Movimiento continuo suave del fondo y de la imagen
   useEffect(() => {
@@ -194,7 +197,7 @@ export default function OrbitalHero({
 
   const [showcaseItems, setShowcaseItems] = useState<HeroShowcaseItem[]>(() => buildShowcase());
 
-  useEffect(() => {
+    useEffect(() => {
     const sync = () => {
       const next = buildShowcase();
       setShowcaseItems((prev) => {
@@ -204,19 +207,11 @@ export default function OrbitalHero({
       });
     };
     sync();
-    const intervalId = window.setInterval(sync, 700);
-    window.addEventListener('mezquite-store-updated', sync);
-    window.addEventListener('storage', sync);
-    window.addEventListener('focus', sync);
-    window.addEventListener('pageshow', sync);
-    document.addEventListener('visibilitychange', sync);
+    const intervalId = window.setInterval(sync, 600);
+    const unsubscribe = subscribeStoreUpdates(sync);
     return () => {
       window.clearInterval(intervalId);
-      window.removeEventListener('mezquite-store-updated', sync);
-      window.removeEventListener('storage', sync);
-      window.removeEventListener('focus', sync);
-      window.removeEventListener('pageshow', sync);
-      document.removeEventListener('visibilitychange', sync);
+      unsubscribe();
     };
   }, []);
 
@@ -291,6 +286,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 

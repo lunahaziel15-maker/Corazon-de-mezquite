@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts } from '@/lib/mezquiteStore';
+import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts, subscribeStoreUpdates } from '@/lib/mezquiteStore';
 import Link from 'next/link';
 import OrbitalHero, { HeroShowcaseItem } from '@/components/OrbitalHero';
 
@@ -39,28 +39,17 @@ export default function HomePage() {
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
   const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
 
-        useEffect(() => {
+          useEffect(() => {
     const syncStore = () => {
       const latest = loadProducts();
-      setProducts((prev) => {
-        if (JSON.stringify(prev) === JSON.stringify(latest)) return prev;
-        return latest;
-      });
+      setProducts((prev) => (JSON.stringify(prev) === JSON.stringify(latest) ? prev : latest));
     };
     syncStore();
-    const intervalId = window.setInterval(syncStore, 800);
-    window.addEventListener('mezquite-store-updated', syncStore);
-    window.addEventListener('storage', syncStore);
-    window.addEventListener('focus', syncStore);
-    window.addEventListener('pageshow', syncStore);
-    document.addEventListener('visibilitychange', syncStore);
+    const intervalId = window.setInterval(syncStore, 600);
+    const unsubscribe = subscribeStoreUpdates(syncStore);
     return () => {
       window.clearInterval(intervalId);
-      window.removeEventListener('mezquite-store-updated', syncStore);
-      window.removeEventListener('storage', syncStore);
-      window.removeEventListener('focus', syncStore);
-      window.removeEventListener('pageshow', syncStore);
-      document.removeEventListener('visibilitychange', syncStore);
+      unsubscribe();
     };
   }, []);
 
@@ -494,6 +483,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
