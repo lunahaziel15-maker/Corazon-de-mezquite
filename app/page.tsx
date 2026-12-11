@@ -1,6 +1,7 @@
-'use client';
+﻿'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { DEFAULT_PRODUCTS, loadProducts } from '@/lib/mezquiteStore';
 import Link from 'next/link';
 import OrbitalHero, { HeroShowcaseItem } from '@/components/OrbitalHero';
 
@@ -21,41 +22,7 @@ interface CartEntry {
   qty: number;
 }
 
-const PRODUCTS: ProductItem[] = [
-  {
-    id: 1,
-    name: 'Yogurt Natural Artesanal',
-    tagline: 'Cultivos Vivos & Cremoso',
-    weight: '1 L',
-    category: 'Yogurt',
-    price: 68,
-    description: 'Leche fresca con cultivos vivos, textura cremosa y sin endulzantes artificiales.',
-    imageUrl: '/hero/yogurt-main.png',
-    accentColor: '#EA580C',
-  },
-  {
-    id: 2,
-    name: 'Cajeta Quemada Tradicional',
-    tagline: 'Cocción Lenta en Cazo',
-    weight: '660 GR',
-    category: 'Cajeta',
-    price: 115,
-    description: 'Cocida lentamente en cazo con sabor caramelizado profundo y consistencia sedosa.',
-    imageUrl: '/hero/cajeta-main.png',
-    accentColor: '#881337',
-  },
-  {
-    id: 3,
-    name: 'Queso Fresco de Rancho',
-    tagline: 'Sabor Suave y Fresco',
-    weight: '500 GR',
-    category: 'Queso',
-    price: 89,
-    description: 'Sabor suave y limpio, ideal para desayunos, antojitos y cocina diaria.',
-    imageUrl: '/hero/queso-main.png',
-    accentColor: '#15803D',
-  },
-];
+const PRODUCTS: ProductItem[] = DEFAULT_PRODUCTS;
 
 const CATEGORIES: Array<'Todos' | 'Yogurt' | 'Cajeta' | 'Queso'> = [
   'Todos',
@@ -70,9 +37,21 @@ export default function HomePage() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
+  const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
+
+  useEffect(() => {
+    setProducts(loadProducts());
+    const sync = () => setProducts(loadProducts());
+    window.addEventListener('mezquite-store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('mezquite-store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((item) => {
+    return products.filter((item) => {
       const matchesCat = selectedCat === 'Todos' || item.category === selectedCat;
       const matchesSearch =
         item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -95,7 +74,7 @@ export default function HomePage() {
   };
 
   const handleAddFromHero = (heroItem: HeroShowcaseItem, qty = 1) => {
-    const matched = PRODUCTS.find((p) => p.id === heroItem.id) ?? {
+    const matched = products.find((p) => p.id === heroItem.id) ?? {
       id: heroItem.id,
       name: heroItem.name,
       tagline: 'Artesanal',
@@ -197,7 +176,7 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Barra de navegación visible en celular */}
+          {/* Barra de navegaciÃ³n visible en celular */}
           <nav className="w-full md:hidden flex items-center justify-center gap-6 pt-1.5 pb-1 border-t border-[#F4F4F5] text-xs font-bold text-[#52525B]">
             <button
               type="button"
@@ -224,15 +203,15 @@ export default function HomePage() {
       </header>
 
       <main id="inicio">
-        {/* Sección principal de presentación */}
+        {/* SecciÃ³n principal de presentaciÃ³n */}
         <OrbitalHero onAddProduct={handleAddFromHero} />
 
-        {/* Catálogo de productos */}
+        {/* CatÃ¡logo de productos */}
         <section id="productos" className="max-w-7xl mx-auto px-4 py-12 scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
               <span className="block text-[11px] font-light uppercase tracking-[0.28em] text-[#52525B] mb-1">
-                CATÁLOGO ARTESANAL
+                CATÃLOGO ARTESANAL
               </span>
               <div className="relative inline-block">
                 <h2 className="font-[family-name:var(--font-oswald)] text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight leading-none text-[#14171F]">
@@ -385,25 +364,25 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Sección de Beneficios en página */}
+        {/* SecciÃ³n de Beneficios en pÃ¡gina */}
         <section id="beneficios" className="max-w-7xl mx-auto px-4 py-12 border-t border-[#E4E4E7] scroll-mt-24">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
-              <h3 className="font-extrabold text-base text-[#14171F]">Elaboración Artesanal</h3>
+              <h3 className="font-extrabold text-base text-[#14171F]">ElaboraciÃ³n Artesanal</h3>
               <p className="text-sm text-[#52525B] mt-1">
                 Recetas tradicionales cuidadas en cada lote para conservar sabor y textura.
               </p>
             </div>
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
-              <h3 className="font-extrabold text-base text-[#14171F]">Cadena de Frío</h3>
+              <h3 className="font-extrabold text-base text-[#14171F]">Cadena de FrÃ­o</h3>
               <p className="text-sm text-[#52525B] mt-1">
-                Conservación adecuada para que cada producto llegue fresco hasta tu mesa.
+                ConservaciÃ³n adecuada para que cada producto llegue fresco hasta tu mesa.
               </p>
             </div>
             <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-6">
               <h3 className="font-extrabold text-base text-[#14171F]">Pedido Directo</h3>
               <p className="text-sm text-[#52525B] mt-1">
-                Arma tu selección al instante y revisa el total de tu carrito sin complicaciones.
+                Arma tu selecciÃ³n al instante y revisa el total de tu carrito sin complicaciones.
               </p>
             </div>
           </div>
@@ -422,13 +401,13 @@ export default function HomePage() {
                   onClick={() => setCartOpen(false)}
                   className="text-sm font-bold text-[#52525B] hover:text-[#14171F] cursor-pointer"
                 >
-                  Cerrar ✕
+                  Cerrar âœ•
                 </button>
               </div>
 
               {cart.length === 0 ? (
                 <p className="text-sm text-[#71717A] py-12 text-center">
-                  Aún no agregas productos a tu pedido.
+                  AÃºn no agregas productos a tu pedido.
                 </p>
               ) : (
                 <div className="divide-y divide-[#F4F4F5] mt-2">
@@ -437,7 +416,7 @@ export default function HomePage() {
                       <div>
                         <p className="font-bold text-sm text-[#14171F]">{product.name}</p>
                         <p className="text-xs text-[#71717A]">
-                          ${product.price} MXN · {product.weight}
+                          ${product.price} MXN Â· {product.weight}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -446,7 +425,7 @@ export default function HomePage() {
                           onClick={() => updateQty(product.id, -1)}
                           className="w-7 h-7 rounded-full border border-[#E4E4E7] font-bold text-sm cursor-pointer"
                         >
-                          −
+                          âˆ’
                         </button>
                         <span className="text-sm font-extrabold w-5 text-center">{qty}</span>
                         <button

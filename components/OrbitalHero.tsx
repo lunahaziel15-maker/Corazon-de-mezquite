@@ -1,6 +1,7 @@
-'use client';
+﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { getColorTheme, loadFeaturedIds, loadProducts } from '@/lib/mezquiteStore';
 
 export interface HeroShowcaseItem {
   id: number;
@@ -47,7 +48,7 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
     id: 3,
     name: 'Queso Fresco',
     backdropLabel: 'QUESO',
-    description: 'De sabor suave y limpio, ideal para acompañar platillos del día con frescura artesanal.',
+    description: 'De sabor suave y limpio, ideal para acompaÃ±ar platillos del dÃ­a con frescura artesanal.',
     weight: '500 GR',
     category: 'Queso',
     price: 89,
@@ -117,12 +118,12 @@ export default function OrbitalHero({
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [tick, setTick] = useState(0);
 
-  // Duración de 4 segundos por producto
+  // DuraciÃ³n de 4 segundos por producto
   useEffect(() => {
     const interval = setInterval(() => {
       setIsTransitioning(true);
       setTimeout(() => {
-        setActiveIndex((prev) => (prev + 1) % HERO_ITEMS.length);
+        setActiveIndex((prev) => (prev + 1) % Math.max(1, showcaseItems.length));
         setIsTransitioning(false);
       }, 450);
     }, 4000);
@@ -138,7 +139,35 @@ export default function OrbitalHero({
     return () => clearInterval(motionInterval);
   }, []);
 
-  const current = HERO_ITEMS[activeIndex];
+    const showcaseItems = useMemo<HeroShowcaseItem[]>(() => {
+    const allProducts = loadProducts();
+    const selectedIds = loadFeaturedIds(allProducts);
+    const chosen = selectedIds
+      .map((id) => allProducts.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      .slice(0, 3);
+
+    const list = chosen.length > 0 ? chosen : allProducts.slice(0, 3);
+    return list.map((prod) => {
+      const theme = getColorTheme(prod.accentColor);
+      return {
+        id: prod.id,
+        name: prod.name,
+        backdropLabel: prod.category.toUpperCase(),
+        description: prod.description,
+        weight: prod.weight,
+        category: prod.category,
+        price: prod.price,
+        titleColor: theme.titleColor,
+        bgColors: theme.gradient,
+        backdropTextColor: 'rgba(255, 255, 255, 0.22)',
+        imageUrl: prod.imageUrl,
+      };
+    });
+  }, []);
+
+  const safeIndex = showcaseItems.length > 0 ? activeIndex % showcaseItems.length : 0;
+  const current = showcaseItems[safeIndex] ?? HERO_ITEMS[0];
   const rad = (tick * Math.PI) / 60;
   const mainFloat = Math.sin(rad) * 10;
   const bgPosX = 50 + Math.cos(rad * 0.6) * 28;
@@ -152,7 +181,7 @@ export default function OrbitalHero({
         }}
         className="relative rounded-[32px] border border-[#14171F]/10 overflow-hidden min-h-[490px] md:min-h-[550px] p-6 sm:p-10 md:p-12 flex flex-col justify-between text-white transition-all duration-[550ms] ease-in-out shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
       >
-        {/* Letras grandes del nombre del producto atrás de la imagen */}
+        {/* Letras grandes del nombre del producto atrÃ¡s de la imagen */}
         <div
           style={{
             color: current.backdropTextColor,
@@ -176,7 +205,7 @@ export default function OrbitalHero({
               isTransitioning ? 'opacity-0' : 'opacity-100'
             }`}
           >
-            {current.category} · {current.weight}
+            {current.category} Â· {current.weight}
           </span>
         </div>
 
