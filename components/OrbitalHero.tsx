@@ -150,19 +150,47 @@ export default function OrbitalHero({
     const list = chosen.length > 0 ? chosen : allProducts.slice(0, 3);
     return list.map((prod) => {
       const theme = getColorTheme(prod.accentColor);
-      return {
-        id: prod.id,
-        name: prod.name,
-        backdropLabel: prod.name.toUpperCase(),
-        description: prod.description,
-        weight: prod.weight,
-        category: prod.category,
-        price: prod.price,
-        titleColor: theme.titleColor,
-        bgColors: theme.gradient,
-        backdropTextColor: 'rgba(255, 255, 255, 0.22)',
-        imageUrl: prod.imageUrl,
-      };
+              const extractCoreConcept = (rawName: string): string => {
+          const cleaned = rawName
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .trim();
+
+          const stopWords = new Set([
+            'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas',
+            'con', 'sin', 'en', 'por', 'para', 'y', 'o', 'a', 'al',
+            'artesanal', 'artesanales', 'natural', 'naturales', 'tradicional',
+            'tradicionales', 'fresco', 'fresca', 'frescos', 'frescas',
+            'quemada', 'quemado', 'casero', 'casera', 'caseros', 'caseras',
+            'organico', 'organica', 'puro', 'pura', 'suave', 'cremoso', 'cremosa',
+            'dulce', 'rico', 'rica', 'arbol', 'vaca', 'cabra', 'rancho', 'cazo',
+            'lenta', 'coccion', 'vivos', 'cultivos', 'sabor', 'especial', 'extra'
+          ]);
+
+          const tokens = cleaned.split(/\s+/).filter(Boolean);
+          const meaningful = tokens.filter((word) => !stopWords.has(word));
+          const chosen = meaningful[0] ?? tokens[0] ?? rawName.trim();
+          return chosen.toUpperCase();
+        };
+
+        const coreConcept = extractCoreConcept(prod.name);
+        const words = prod.name.trim().split(/\s+/);
+
+        return {
+          id: prod.id,
+          name: words.length >= 3 ? `${words[0]} ${words[1]}` : prod.name,
+          backdropLabel: coreConcept,
+          description: prod.description,
+          weight: prod.weight,
+          category: prod.category,
+          price: prod.price,
+          titleColor: theme.titleColor,
+          bgColors: theme.gradient,
+          backdropTextColor: 'rgba(255, 255, 255, 0.22)',
+          imageUrl: prod.imageUrl,
+        };
     });
   };
 
@@ -258,6 +286,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 
