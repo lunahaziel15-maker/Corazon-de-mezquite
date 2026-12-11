@@ -110,29 +110,42 @@ export function getColorTheme(hex: string): ColorOption {
   };
 }
 
+declare global {
+  interface Window {
+    __MEZQUITE_MEMORY_PRODUCTS__?: ProductItem[];
+    __MEZQUITE_MEMORY_FEATURED__?: number[];
+  }
+}
+
 export function loadProducts(): ProductItem[] {
   if (typeof window === 'undefined') return DEFAULT_PRODUCTS;
   try {
     const raw = window.localStorage.getItem(PRODUCTS_KEY);
-    if (!raw) return DEFAULT_PRODUCTS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        window.__MEZQUITE_MEMORY_PRODUCTS__ = parsed;
+        return parsed;
+      }
     }
-    return DEFAULT_PRODUCTS;
   } catch {
-    return DEFAULT_PRODUCTS;
+    // Si localStorage falla, revisar respaldo en memoria
   }
+  if (Array.isArray(window.__MEZQUITE_MEMORY_PRODUCTS__) && window.__MEZQUITE_MEMORY_PRODUCTS__.length > 0) {
+    return window.__MEZQUITE_MEMORY_PRODUCTS__;
+  }
+  return DEFAULT_PRODUCTS;
 }
 
 export function saveProducts(products: ProductItem[]): void {
   if (typeof window === 'undefined') return;
+  window.__MEZQUITE_MEMORY_PRODUCTS__ = products;
   try {
     window.localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
-    window.dispatchEvent(new Event('mezquite-store-updated'));
   } catch {
-    // Ignorar errores de cuota si ocurre
+    // Si supera la cuota de localStorage, mantener en memoria y notificar actualización
   }
+  window.dispatchEvent(new Event('mezquite-store-updated'));
 }
 
 export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): number[] {
@@ -142,29 +155,37 @@ export function loadFeaturedIds(products: ProductItem[] = DEFAULT_PRODUCTS): num
   if (typeof window === 'undefined') return fallback.length ? fallback : DEFAULT_FEATURED_IDS;
   try {
     const raw = window.localStorage.getItem(FEATURED_KEY);
-    if (raw === null) return fallback;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return Array.from(
-        new Set(parsed.map((n) => Number(n)).filter((n) => validIds.has(n)))
-      ).slice(0, 3);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const cleaned = Array.from(
+          new Set(parsed.map((n) => Number(n)).filter((n) => validIds.has(n)))
+        ).slice(0, 3);
+        window.__MEZQUITE_MEMORY_FEATURED__ = cleaned;
+        return cleaned;
+      }
     }
-    return fallback;
   } catch {
-    return fallback;
+    // Revisar respaldo en memoria
   }
+  if (Array.isArray(window.__MEZQUITE_MEMORY_FEATURED__)) {
+    return window.__MEZQUITE_MEMORY_FEATURED__.filter((n) => validIds.has(n)).slice(0, 3);
+  }
+  return fallback;
 }
 
 export function saveFeaturedIds(ids: number[]): void {
   if (typeof window === 'undefined') return;
+  const cleaned = Array.from(
+    new Set(ids.map((n) => Number(n)).filter((n) => !Number.isNaN(n)))
+  ).slice(0, 3);
+  window.__MEZQUITE_MEMORY_FEATURED__ = cleaned;
   try {
-    const cleaned = Array.from(
-      new Set(ids.map((n) => Number(n)).filter((n) => !Number.isNaN(n)))
-    ).slice(0, 3);
     window.localStorage.setItem(FEATURED_KEY, JSON.stringify(cleaned));
-    window.dispatchEvent(new Event('mezquite-store-updated'));
   } catch {
-    // Ignorar errores de cuota si ocurre
+    // Mantener en memoria si hay límite de cuota
   }
+  window.dispatchEvent(new Event('mezquite-store-updated'));
 }
+
 
