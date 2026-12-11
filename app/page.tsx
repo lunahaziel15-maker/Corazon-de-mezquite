@@ -80,8 +80,8 @@ export default function HomePage() {
     setCartOpen(true);
   };
 
-      const handleProductCardTap = (item: ProductItem) => {
-    setPressedProductId((prev) => (prev === item.id ? null : item.id));
+        const handleProductCardTap = (_item: ProductItem) => {
+    setPressedProductId(null);
   };
 
   const updateQty = (productId: number, delta: number) => {
@@ -227,7 +227,7 @@ export default function HomePage() {
                 </span>
               </div>
               <p className="text-sm text-[#52525B] mt-2">
-                Toca una tarjeta para resaltarla y presiona + Agregar para sumar a tu pedido
+                Presiona + Agregar para sumar un producto a tu pedido
               </p>
             </div>
 
@@ -258,12 +258,11 @@ export default function HomePage() {
               return (
                 <div
                   key={item.id}
-                  onTouchStart={() => setPressedProductId(item.id)}
                   onClick={() => handleProductCardTap(item)}
                   style={
                     {
                       '--card-accent': item.accentColor,
-                      backgroundColor: isPressed ? item.accentColor : undefined,
+                      backgroundColor: undefined,
                     } as React.CSSProperties
                   }
                   className={`group relative rounded-[28px] border border-[#E4E4E7] bg-white p-7 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer select-none hover:border-transparent hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-[0_22px_45px_rgba(0,0,0,0.22)] hover:[background-color:var(--card-accent)] active:border-transparent active:-translate-y-1.5 active:scale-[1.02] active:shadow-[0_22px_45px_rgba(0,0,0,0.22)] active:[background-color:var(--card-accent)] ${
