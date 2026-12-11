@@ -569,7 +569,7 @@ export default function MezquiteIntroSplash() {
 
         const uShift = THREE.MathUtils.clamp((tSource - 1.3) / 3.0, 0, 1);
         const shiftEase = uShift * uShift * (3 - 2 * uShift);
-        parentGroup.position.x = 1.05 * shiftEase;
+        parentGroup.position.x = 1.38 * shiftEase;
         parentGroup.position.y = 0.08;
 
         cans.forEach((can, i) => {
@@ -706,19 +706,21 @@ export default function MezquiteIntroSplash() {
           ref={headingEndRef}
           style={{
             position: 'absolute',
-            top: '46%',
-            left: 'clamp(18px, 3.2vw, 48px)',
+            top: '47%',
+            left: 'clamp(28px, 4.2vw, 68px)',
+            maxWidth: '42vw',
             transform: 'translateY(-50%)',
             margin: 0,
-            fontFamily: 'Georgia, "Times New Roman", serif',
-            fontWeight: 400,
-            letterSpacing: '-0.03em',
-            lineHeight: 0.94,
-            color: '#2c1a10',
-            fontSize: 'clamp(2.4rem, 5.6vw, 5.1rem)',
+            zIndex: 4,
+            fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif',
+            fontWeight: 800,
+            letterSpacing: '-0.035em',
+            lineHeight: 0.98,
+            color: '#1f140d',
+            fontSize: 'clamp(2.85rem, 6.1vw, 5.55rem)',
             opacity: 0,
             willChange: 'opacity, transform',
-            textShadow: '0 4px 20px rgba(44, 26, 16, 0.12)',
+            textShadow: '0 6px 24px rgba(31, 20, 13, 0.12)',
           }}
         >
           Comparte
@@ -744,6 +746,7 @@ export default function MezquiteIntroSplash() {
   </div>
   );
 }
+
 
 
 
