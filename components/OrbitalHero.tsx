@@ -71,6 +71,9 @@ function MovingHeroImage({
   floatOffset: number;
 }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   return (
     <div className="relative flex flex-col items-center justify-center w-full">
@@ -287,6 +290,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 

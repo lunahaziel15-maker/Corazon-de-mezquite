@@ -91,35 +91,13 @@ export default function AdminPanelPage() {
     setPassword('');
   };
 
-      const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;
-      const img = new Image();
-      img.onload = () => {
-        const maxWidth = 700;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
-          return;
-        }
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        const isJpegInput = file.type === 'image/jpeg' || file.type === 'image/jpg';
-        const output = isJpegInput
-          ? canvas.toDataURL('image/jpeg', 0.8)
-          : canvas.toDataURL('image/png');
-
-        setForm((prev) => ({ ...prev, imageUrl: output }));
-      };
-      img.src = reader.result;
+      setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
     };
     reader.readAsDataURL(file);
   };
@@ -610,6 +588,7 @@ export default function AdminPanelPage() {
     </main>
   );
 }
+
 
 
 
