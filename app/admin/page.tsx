@@ -91,7 +91,7 @@ export default function AdminPanelPage() {
     setPassword('');
   };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -109,9 +109,15 @@ export default function AdminPanelPage() {
           setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
           return;
         }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.78);
-        setForm((prev) => ({ ...prev, imageUrl: compressed }));
+
+        const isJpegInput = file.type === 'image/jpeg' || file.type === 'image/jpg';
+        const output = isJpegInput
+          ? canvas.toDataURL('image/jpeg', 0.8)
+          : canvas.toDataURL('image/png');
+
+        setForm((prev) => ({ ...prev, imageUrl: output }));
       };
       img.src = reader.result;
     };
@@ -604,5 +610,6 @@ export default function AdminPanelPage() {
     </main>
   );
 }
+
 
 

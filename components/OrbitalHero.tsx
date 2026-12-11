@@ -243,7 +243,7 @@ export default function OrbitalHero({
             isTransitioning ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <span style={{ fontSize: "clamp(4rem, 15.5vw, 10.5rem)", maxWidth: "100%" }} className="block w-full text-center px-4 font-extrabold tracking-tight uppercase leading-none break-words">{current.backdropLabel}</span>
+          <span style={{ fontSize: "clamp(3rem, 11vw, 7.5rem)", maxWidth: "100%" }} className="block w-full text-center px-6 font-extrabold tracking-tight uppercase leading-none truncate">{current.backdropLabel}</span>
         </div>
 
         {/* Fila superior */}
@@ -287,6 +287,7 @@ export default function OrbitalHero({
     </section>
   );
 }
+
 
 
 
