@@ -5,18 +5,6 @@ import { DEFAULT_PRODUCTS, WHATSAPP_PHONE, loadProducts, subscribeStoreUpdates }
 import Link from 'next/link';
 import OrbitalHero, { HeroShowcaseItem } from '@/components/OrbitalHero';
 
-interface ProductItem {
-  id: number;
-  name: string;
-  tagline: string;
-  weight: string;
-  category: 'Yogurt' | 'Cajeta' | 'Queso';
-  price: number;
-  description: string;
-  imageUrl: string;
-  accentColor: string;
-}
-
 interface CartEntry {
   product: ProductItem;
   qty: number;
@@ -37,7 +25,7 @@ export default function HomePage() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [pressedProductId, setPressedProductId] = useState<number | null>(null);
-  const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
+  const [products, setProducts] = useState<ProductItem[]>(() => loadProducts());
 
           useEffect(() => {
     const syncStore = () => {
@@ -483,6 +471,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
